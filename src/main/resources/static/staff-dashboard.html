@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Staff Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> CHURCH STAFF
+        </div>
+        
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+            ☰
+        </button>
+
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange"><i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="staff-dashboard.html" class="active"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="staff-events.html"><i class="fas fa-calendar-alt"></i> Events</a></li>
+                <li><a href="staff-donations.html"><i class="fas fa-donate"></i> Donations</a></li>
+                <li><a href="staff-groups.html"><i class="fas fa-users"></i> Groups</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Staff Overview</h2>
+                <p>Welcome. Here are your ministry updates and pending tasks.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Upcoming Events</div>
+                    <div class="stat-value" id="staff-events">Loading...</div>
+                    <div class="stat-trend neutral">Next 7 days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Active Groups</div>
+                    <div class="stat-value" id="staff-groups">Loading...</div>
+                    <div class="stat-trend positive">↑ Youth & Choir active</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">My Assigned Tickets</div>
+                    <div class="stat-value" id="staff-tickets">Loading...</div>
+                    <div class="stat-trend neutral">Requires attention</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>My Pending Ministry Requests</h3>
+                    <button class="btn-orange btn-small"><i class="fas fa-plus" style="margin-right: 5px;"></i> Create Event</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Requested By</th>
+                                <th>Date Submitted</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Youth Camp Logistics</td>
+                                <td>Jane Doe</td>
+                                <td>Mar 05, 2026</td>
+                                <td><span class="badge badge-pending">High</span></td>
+                                <td><button class="action-btn">View Details</button></td>
+                            </tr>
+                            <tr>
+                                <td>Choir Practice Room Booking</td>
+                                <td>Peter Kamau</td>
+                                <td>Mar 06, 2026</td>
+                                <td><span class="badge badge-active">Normal</span></td>
+                                <td><button class="action-btn">Approve</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Mobile Sidebar Toggle ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active-sidebar');
+        });
+
+        // --- REAL-TIME JAVA API FETCHING ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const timeStamp = new Date().getTime(); // Prevents browser caching
+
+            // 1. Fetch Live Events Count
+            fetch('/api/events/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => { 
+                    document.getElementById('staff-events').textContent = data.length; 
+                })
+                .catch(err => { 
+                    console.error("Error loading events:", err);
+                    document.getElementById('staff-events').textContent = "0";
+                });
+
+            // 2. Fetch Live Groups Count
+            fetch('/api/groups/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => { 
+                    document.getElementById('staff-groups').textContent = data.length; 
+                })
+                .catch(err => { 
+                    console.error("Error loading groups:", err);
+                    document.getElementById('staff-groups').textContent = "0";
+                });
+
+            // 3. Fetch Pending Prayers/Tickets Count
+            fetch('/api/prayers/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => {
+                    let pendingCount = 0;
+                    data.forEach(item => {
+                        if(item.status === "New") pendingCount++;
+                    });
+                    const ticketWidget = document.getElementById('staff-tickets');
+                    ticketWidget.textContent = pendingCount;
+                    
+                    // Highlight in red if there are pending tasks
+                    if (pendingCount > 0) ticketWidget.style.color = "#dc2626";
+                })
+                .catch(err => { 
+                    console.error("Error loading tickets:", err);
+                    document.getElementById('staff-tickets').textContent = "0";
+                });
+        });
+    </script>
+</body>
+</html>

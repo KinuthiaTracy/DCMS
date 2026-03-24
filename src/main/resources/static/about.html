@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - About & Support</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> Elevation Church ADMIN
+        </div>
+        
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html" class="active"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>About Our Church & System</h2>
+                <p>Church vision, core values, and DCMS technical support information.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Our Mission</div>
+                    <div class="stat-value" style="font-size: 1.2rem; white-space: normal;">
+                        To love God, love people, and make disciples of all nations through authentic worship and community service.
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Our Vision</div>
+                    <div class="stat-value" style="font-size: 1.2rem; white-space: normal;">
+                        To be a beacon of hope and transformation in Nairobi and beyond, rooted deeply in the Word of God.
+                    </div>
+                </div>
+                <div class="stat-card security-card">
+                    <div class="stat-title">System Status</div>
+                    <div class="stat-value secure-text">Online & Secure</div>
+                    <div class="stat-trend positive">All systems operational</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h3>Digital Church Management System (DCMS)</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 600; width: 30%;">System Version</td>
+                                <td>v1.0.0 (Release: March 2026)</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Architecture</td>
+                                <td>Java Spring Boot (Back-End) & HTML/CSS/JS (Front-End)</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Database</td>
+                                <td>MySQL 15 (Encrypted)</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Compliance</td>
+                                <td>Fully compliant with the Kenya Data Protection Act, 2018</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Developed By</td>
+                                <td>Internal IT Ministry Team</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-section registration-card">
+                <div class="section-header">
+                    <h3>Need Technical Support?</h3>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                    If you encounter a bug, need to reset a staff password, or require access to advanced financial reports, please submit a ticket to the IT Ministry.
+                </p>
+                <form id="supportForm">
+                    <div class="form-group">
+                        <label for="supportSubject">Issue Subject *</label>
+                        <input type="text" id="supportSubject" class="form-control" placeholder="e.g., Cannot export PDF report" required>
+                    </div>
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="supportDesc">Details *</label>
+                        <textarea id="supportDesc" class="form-control" rows="4" placeholder="Please describe the issue you are facing in detail..." required></textarea>
+                    </div>
+                    
+                    <div id="supportSuccessMessage" class="alert alert-success" style="display: none; margin-top: 1rem;">
+                        ✓ Support ticket submitted! The IT team will contact you shortly.
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 1.5rem;">
+                        <button type="submit" class="btn-orange">Submit Ticket</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+
+        const supportForm = document.getElementById('supportForm');
+        const supportSuccessMessage = document.getElementById('supportSuccessMessage');
+
+        supportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            supportSuccessMessage.style.display = 'block';
+            supportForm.reset();
+            setTimeout(() => { supportSuccessMessage.style.display = 'none'; }, 4000);
+        });
+    </script>
+</body>
+</html>
+

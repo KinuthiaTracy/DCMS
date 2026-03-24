@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Members Registration</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> CHURCH ADMIN
+        </div>
+        
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+            ☰
+        </button>
+
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange"><i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html" class="active"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Register New Member</h2>
+                <p>Enter the details to add a new congregant to the church database.</p>
+            </div>
+
+            <div class="dashboard-section registration-card">
+                
+                <div id="successMessage" class="alert alert-success" style="display: none;">
+                    ✓ Member successfully registered!
+                </div>
+
+                <form id="registrationForm">
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="firstName">First Name *</label>
+                                <input type="text" id="firstName" class="form-control" placeholder="e.g., John" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" class="form-control" placeholder="john@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender" class="form-control">
+                                    <option value="" disabled selected>Select gender...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="lastName">Last Name *</label>
+                                <input type="text" id="lastName" class="form-control" placeholder="e.g., Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" class="form-control" placeholder="e.g., 0700 000 000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ministry">Primary Ministry/Group</label>
+                                <select id="ministry" class="form-control">
+                                    <option value="None">None / General Member</option>
+                                    <option value="Youth">Youth Ministry</option>
+                                    <option value="Men">Men's Fellowship</option>
+                                    <option value="Women">Women's Fellowship</option>
+                                    <option value="Choir">Praise & Worship</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="address">Physical Address / Location</label>
+                        <input type="text" id="address" class="form-control" placeholder="e.g., Langata, Nairobi">
+                    </div>
+
+                    <div class="form-options compliance-box">
+                        <label>
+                            <input type="checkbox" id="dataConsent" required>
+                            I confirm that the member has consented to the storage and processing of their data in accordance with the Kenya Data Protection Act, 2018. *
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn-secondary">Clear Form</button>
+                        <button type="submit" class="btn-orange"><i class="fas fa-save" style="margin-right: 5px;"></i> Register Member</button>
+                    </div>
+                </form>
+            </div>
+            <div class="dashboard-section" style="margin-top: 2rem;">
+                <div class="section-header">
+                    <h3>Registered Members Directory</h3>
+                    <input type="text" id="searchMember" class="form-control" placeholder="Search by name or phone..." style="max-width: 300px;">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="data-table" id="membersTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Ministry</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberListBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: gray;">Loading database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    // A variable to track if we are creating a new member or updating an old one
+    let editingMemberId = null;
+
+    // 1. Fetch and Display Members
+    function loadMembers() {
+        // The "?time=" trick forces the browser to ignore its cache and ask Java for FRESH data!
+        fetch('/api/members/all?time=' + new Date().getTime())
+            .then(response => response.json())
+            .then(members => {
+                
+                // Let's print the fresh data to your F12 Console so we can literally see it
+                console.log("FRESH DATA FROM JAVA:", members); 
+                
+                const tbody = document.getElementById('memberListBody');
+                tbody.innerHTML = ''; // Clear out any old data
+
+                members.forEach(member => {
+                    // The Member entity uses 'memberId' as the ID field
+                    const actualId = member.memberId; 
+                    
+                    // Safety check: only add row if ID exists
+                    if (!actualId) {
+                        console.error("WARNING: Member has no ID field:", member);
+                        return;
+                    }
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${member.firstName} ${member.lastName}</td>
+                        <td>${member.phone}</td>
+                        <td>${member.email || 'N/A'}</td>
+                        <td>${member.ministry}</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td>
+                            <button class="action-btn" onclick="editMember(${actualId}, '${member.firstName}', '${member.lastName}', '${member.email}', '${member.phone}', '${member.ministry}')">Edit</button>
+                            <button class="action-btn" style="color: #dc2626; margin-left: 10px;" onclick="deleteMember(${actualId})">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => console.error('Error loading members table:', error));
+    }
+
+    // Call this function as soon as the page loads!
+    document.addEventListener('DOMContentLoaded', loadMembers);
+
+    const registrationForm = document.getElementById('registrationForm');
+
+    // 2. Handle Form Submission (Both Create and Update)
+    if (registrationForm) {
+        registrationForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page reload immediately!
+
+            // Gather the data FIRST
+            const memberData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                ministry: document.getElementById('ministry').value
+            };
+
+            // Decide if this is a new member or an update
+            const url = editingMemberId ? `/api/members/${editingMemberId}` : '/api/members/register';
+            const fetchMethod = editingMemberId ? 'PUT' : 'POST';
+
+            // Send ONE clean request to Java
+            fetch(url, {
+                method: fetchMethod,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(memberData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                registrationForm.reset(); 
+                
+                // Reset the form back to "Create" mode
+                document.querySelector('#registrationForm button[type="submit"]').innerHTML = '<i class="fas fa-save" style="margin-right: 5px;"></i> Register Member';
+                editingMemberId = null; 
+                
+                loadMembers(); // Refresh the table
+            })
+            .catch(error => console.error('Error saving member:', error));
+        });
+    }
+
+    // --- DELETE FUNCTION ---
+    function deleteMember(id) {
+        if (confirm("Are you sure you want to delete this member?")) {
+            fetch(`/api/members/${id}`, { method: 'DELETE' })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                loadMembers(); 
+            })
+            .catch(error => console.error('Error deleting member:', error));
+        }
+    }
+
+    // --- EDIT FUNCTION (Populates the form) ---
+    function editMember(id, firstName, lastName, email, phone, ministry) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        document.getElementById('firstName').value = firstName;
+        document.getElementById('lastName').value = lastName;
+        document.getElementById('email').value = email !== 'null' ? email : '';
+        document.getElementById('phone').value = phone;
+        document.getElementById('ministry').value = ministry;
+        
+        document.querySelector('#registrationForm button[type="submit"]').innerHTML = '<i class="fas fa-edit" style="margin-right: 5px;"></i> Update Member';
+        editingMemberId = id;
+    }
+    </script>
+</body>
+</html>

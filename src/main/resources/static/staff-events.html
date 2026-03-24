@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Staff Events</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><span class="icon">✞</span> CHURCH STAFF</div>
+        <button class="mobile-menu-btn" id="sidebarToggle">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="staff-dashboard.html" ><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="staff-events.html" class="active"><i class="fas fa-calendar-alt"></i> Events</a></li>
+                <li><a href="staff-donations.html"><i class="fas fa-donate"></i> Donations</a></li>
+                <li><a href="staff-groups.html" ><i class="fas fa-users"></i> Groups</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Ministry Events</h2>
+                <p>Plan and manage upcoming meetings, practices, and youth camps.</p>
+            </div>
+
+            <div class="dashboard-section registration-card" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h3>Schedule New Event</h3>
+                </div>
+                
+                <div id="eventSuccessMessage" class="alert alert-success" style="display: none;">
+                    ✓ Event successfully scheduled in the database!
+                </div>
+
+                <form id="eventForm">
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="eventTitle">Event Title *</label>
+                                <input type="text" id="eventTitle" class="form-control" placeholder="e.g., Youth Camp" required>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="eventDate">Date *</label>
+                                    <input type="date" id="eventDate" class="form-control" required>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="eventTime">Time *</label>
+                                    <input type="time" id="eventTime" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="eventLocation">Location *</label>
+                                <input type="text" id="eventLocation" class="form-control" placeholder="e.g., Main Sanctuary" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventDesc">Event Description</label>
+                                <textarea id="eventDesc" class="form-control" rows="2" placeholder="Brief details about the event..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top: 1.5rem;">
+                        <button type="submit" class="btn-orange">Create Event</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Upcoming Calendar</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Event Title</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventListBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        document.getElementById('sidebarToggle').addEventListener('click', () => { 
+            document.getElementById('sidebar').classList.toggle('active-sidebar'); 
+        });
+
+        // --- DATABASE LOGIC ---
+
+        // 1. Fetch and Display Events
+        function loadEvents() {
+            fetch('/api/events/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(events => {
+                    const tbody = document.getElementById('eventListBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = ''; 
+
+                    events.forEach(event => {
+                        // Format the time slightly if it exists, otherwise leave blank
+                        const displayTime = event.eventTime ? event.eventTime : '';
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="font-weight: bold; color: #f97316;">${event.eventDate} <br><span style="font-size: 0.85em; color: gray;">${displayTime}</span></td>
+                            <td><strong>${event.eventName}</strong></td>
+                            <td>${event.location}</td>
+                            <td style="font-size: 0.9em; color: #4b5563;">${event.description || ''}</td>
+                            <td><span class="badge badge-active">Scheduled</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => console.error('Error loading events:', error));
+        }
+
+        // Load table immediately when page opens
+        document.addEventListener('DOMContentLoaded', loadEvents);
+
+        // 2. Submit a New Event to Java
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            // PERFECTLY MAP FRONTEND TO YOUR JAVA MODEL
+            const eventData = {
+                eventName: document.getElementById('eventTitle').value,
+                eventDate: document.getElementById('eventDate').value, // Formats as YYYY-MM-DD
+                eventTime: document.getElementById('eventTime').value, // Formats as HH:MM
+                location: document.getElementById('eventLocation').value,
+                description: document.getElementById('eventDesc').value
+            };
+
+            fetch('/api/events/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventData)
+            })
+            .then(response => {
+                if(!response.ok) throw new Error("Server rejected the data");
+                return response.json();
+            })
+            .then(data => {
+                const successMsg = document.getElementById('eventSuccessMessage');
+                successMsg.style.display = 'block';
+                setTimeout(() => { successMsg.style.display = 'none'; }, 4000);
+                
+                this.reset(); 
+                loadEvents(); // Instantly update the table!
+            })
+            .catch(error => {
+                console.error('Error saving event:', error);
+                alert("Failed to save event. Make sure your Java server is running!");
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> Elevation Church ADMIN
+        </div>
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange"><i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Welcome back, Admin!</h2>
+                <p>Here is the live overview of Elevation Church.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Total Registered Members</div>
+                    <div class="stat-value" id="dashTotalMembers">--</div>
+                    <div class="stat-trend positive">Active Directory</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Total Funds Collected</div>
+                    <div class="stat-value" id="dashTotalFinances">KShs. 0</div>
+                    <div class="stat-trend positive">M-Pesa & Manual Validated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Pending Prayer Requests</div>
+                    <div class="stat-value" id="dashPendingPrayers">--</div>
+                    <div class="stat-trend neutral">Needs Pastoral Attention</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Upcoming Events</div>
+                    <div class="stat-value" id="dashTotalEvents">--</div>
+                    <div class="stat-trend neutral">On Calendar</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section" style="margin-top: 2rem;">
+                <div class="section-header">
+                    <h3>Church Growth Overview (Last 6 Months)</h3>
+                </div>
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <canvas id="growthChart" height="80"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section" style="margin-top: 2rem;">
+                <div class="section-header">
+                    <h3>Quick Actions</h3>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="members-registration.html" class="btn-orange" style="text-decoration: none;"><i class="fas fa-user-plus" style="margin-right: 5px;"></i> Add New Member</a>
+                    <a href="financial-records.html" class="btn-secondary" style="text-decoration: none;"><i class="fas fa-receipt" style="margin-right: 5px;"></i> Log Manual Tithe</a>
+                    <a href="events.html" class="btn-secondary" style="text-decoration: none;"><i class="fas fa-calendar-plus" style="margin-right: 5px;"></i> Schedule Event</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic (Sidebar) ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+        }
+
+        // --- DASHBOARD DATA ENGINE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const timeStamp = new Date().getTime(); 
+
+            // 1. Fetch Total Members
+            fetch('/api/members/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => { document.getElementById('dashTotalMembers').textContent = data.length; })
+                .catch(err => console.error("Error loading members:", err));
+
+            // 2. Fetch Total Finances 
+            fetch('/api/finances/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => {
+                    let totalAmount = 0;
+                    data.forEach(record => { totalAmount += record.amount; });
+                    document.getElementById('dashTotalFinances').textContent = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(totalAmount);
+                })
+                .catch(err => console.error("Error loading finances:", err));
+
+            // 3. Fetch Pending Prayers 
+            fetch('/api/prayers/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => {
+                    let newPrayers = 0;
+                    data.forEach(prayer => { if (prayer.status === "New") newPrayers++; });
+                    document.getElementById('dashPendingPrayers').textContent = newPrayers;
+                    if(newPrayers > 0) document.getElementById('dashPendingPrayers').style.color = "#dc2626";
+                })
+                .catch(err => console.error("Error loading prayers:", err));
+
+            // 4. Fetch Total Events
+            fetch('/api/events/all?time=' + timeStamp)
+                .then(res => res.json())
+                .then(data => { document.getElementById('dashTotalEvents').textContent = data.length; })
+                .catch(err => console.error("Error loading events:", err));
+
+
+            // --- CHURCH GROWTH CHART LOGIC ---
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(249, 115, 22, 0.5)'); 
+            gradient.addColorStop(1, 'rgba(249, 115, 22, 0.0)'); 
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+                    datasets: [{
+                        label: 'Total Registered Members',
+                        data: [142, 168, 195, 220, 275, 310], 
+                        borderColor: '#f97316', 
+                        backgroundColor: gradient, 
+                        borderWidth: 3,
+                        tension: 0.4, 
+                        fill: true,
+                        pointBackgroundColor: '#3730a3', 
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }, 
+                        tooltip: {
+                            backgroundColor: '#1f2937',
+                            padding: 10,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { borderDash: [5, 5], color: '#e5e7eb' } 
+                        },
+                        x: { 
+                            grid: { display: false } 
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

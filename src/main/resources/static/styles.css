@@ -1,0 +1,797 @@
+/* =========================================
+   1. GLOBAL VARIABLES & RESET
+   ========================================= */
+:root {
+    --primary-dark: #0a192f;    /* Deep navy for hero/footer */
+    --primary-blue: #1e3a8a;    /* Standard church blue */
+    --accent-orange: #f97316;   /* Call to action button */
+    --accent-hover: #ea580c;    /* Darker orange for hover */
+    --bg-light: #f4f4f9;        /* Main background */
+    --text-main: #333333;       /* Standard text */
+    --text-muted: #64748b;      /* Subtitles and minor text */
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+/* =========================================
+   2. REUSABLE COMPONENTS
+   ========================================= */
+.btn-orange {
+    background-color: var(--accent-orange);
+    color: var(--white);
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    display: inline-block;
+}
+
+.btn-orange:hover {
+    background-color: var(--accent-hover);
+}
+
+/* =========================================
+   3. NAVIGATION BAR
+   ========================================= */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 5%;
+    background-color: var(--primary-dark);
+    color: var(--white);
+    
+    /* THESE 3 LINES MAKE IT STICKY */
+    position: sticky;
+    top: 0;
+    z-index: 1000; /* Ensures it stays on top of images and cards while scrolling */
+    
+    /* Adds a subtle shadow so it separates from the content below it */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); 
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.logo .icon {
+    color: var(--accent-orange);
+    border: 2px solid var(--accent-orange);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: var(--accent-orange);
+}
+
+/* =========================================
+   4. LAYOUT STRUCTURES (DASHBOARDS)
+   ========================================= */
+.dashboard-container {
+    display: flex;
+    min-height: calc(100vh - 80px);
+}
+
+.sidebar {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    width: 250px;
+    padding: 2rem 1rem;
+    flex-shrink: 0;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li a {
+    color: var(--white);
+    text-decoration: none;
+    display: block;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+.sidebar li a:hover, .sidebar li a.active {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.main-content {
+    flex-grow: 1;
+    padding: 2rem 5%;
+}
+
+/* =========================================
+   5. RESPONSIVE DESIGN (MOBILE ADAPTATION)
+   ========================================= */
+/* Tablet (768px and below) */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 1rem;
+        display: flex;
+        overflow-x: auto; /* Allows horizontal scrolling for tabs on mobile */
+    }
+    
+    .sidebar li {
+        margin-right: 10px;
+        white-space: nowrap;
+    }
+}
+
+/* Mobile (480px and below) */
+@media (max-width: 480px) {
+    .nav-links {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .btn-orange {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================================
+   6. UI COMPONENTS (HERO, CARD, FOOTER)
+   ========================================= */
+
+/* Mobile Menu Button (Hidden on Desktop) */
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+.mobile-only-login {
+    display: none;
+}
+
+/* Hero Section */
+.hero {
+    position: relative;
+    height: 80vh;
+    background-color: var(--primary-dark);
+    /* Placeholder church image */
+    background-image: url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    padding: 0 5%;
+    color: var(--white);
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(rgba(10, 25, 47, 0.85), rgba(10, 25, 47, 0.98));
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-size: 4rem;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+.bible-theme {
+    border-left: 4px solid var(--accent-orange);
+    padding-left: 1.5rem;
+    margin-top: 2rem;
+}
+
+.bible-theme .verse {
+    font-size: 1.3rem;
+    font-style: italic;
+    color: #cbd5e1;
+}
+
+.bible-theme .reference {
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: var(--accent-orange);
+}
+
+/* Overlapping Live Stream Card */
+.live-stream-section {
+    display: flex;
+    justify-content: center;
+    margin-top: -80px; /* This pulls the card up over the hero section */
+    position: relative;
+    z-index: 5;
+    padding: 0 20px;
+}
+
+.live-card {
+    background-color: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    display: flex;
+    max-width: 900px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.card-image {
+    background-image: url('https://images.unsplash.com/photo-1470229722913-7c090be5c520?auto=format&fit=crop&w=400&q=80');
+    background-size: cover;
+    background-position: center;
+    width: 40%;
+    min-height: 250px;
+}
+
+.card-content {
+    padding: 3rem;
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card-content h2 {
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+}
+
+.card-content p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.link-text {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.link-text:hover {
+    color: var(--primary-dark);
+}
+
+/* Footer */
+.footer {
+    background-color: var(--primary-dark);
+    color: #cbd5e1;
+    padding: 4rem 5% 2rem;
+    margin-top: 6rem;
+    text-align: center;
+}
+
+.footer h3 {
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.footer-content p {
+    margin-bottom: 0.8rem;
+}
+
+.footer-bottom {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.9rem;
+}
+
+/* =========================================
+   7. MOBILE OVERRIDES FOR NEW COMPONENTS
+   ========================================= */
+@media (max-width: 768px) {
+    .mobile-menu-btn { display: block; }
+    .desktop-only-login { display: none; }
+    .mobile-only-login { display: block; margin-top: 1rem; }
+    
+    .nav-links {
+        display: none; /* Hidden by default on mobile */
+        flex-direction: column;
+        width: 100%;
+        background-color: var(--primary-dark);
+        padding: 1rem 0;
+    }
+
+    .nav-links.show-menu {
+        display: flex; /* Shown when hamburger is clicked */
+    }
+
+    .hero h1 { font-size: 2.5rem; }
+    
+    .live-card { flex-direction: column; }
+    .card-image { width: 100%; min-height: 200px; }
+    .card-content { width: 100%; padding: 2rem; }
+    .card-actions { flex-direction: column; align-items: flex-start; }
+}
+
+/* =========================================
+   8. AUTHENTICATION (LOGIN & SIGNUP)
+   ========================================= */
+
+/* Background for the Login Page */
+.auth-bg {
+    background-color: var(--primary-dark);
+    background-image: linear-gradient(rgba(10, 25, 47, 0.9), rgba(10, 25, 47, 0.95)), url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.back-home {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.back-home:hover {
+    color: var(--white);
+}
+
+/* The White Login Card */
+.auth-container {
+    background-color: var(--white);
+    width: 100%;
+    max-width: 450px;
+    border-radius: 10px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Logo specific to Auth Card */
+.auth-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    color: var(--primary-dark);
+}
+
+.auth-logo .icon {
+    color: var(--accent-orange);
+    border: 2px solid var(--accent-orange);
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* Login vs Sign-up Toggles */
+.auth-toggle {
+    display: flex;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.toggle-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+}
+
+.toggle-btn.active {
+    color: var(--primary-dark);
+}
+
+.toggle-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--accent-orange);
+    border-radius: 3px 3px 0 0;
+}
+
+/* Forms and Inputs */
+.auth-form {
+    display: none; /* Hidden by default */
+    animation: fadeIn 0.4s ease;
+}
+
+.auth-form.active-form {
+    display: block; /* Shown when active */
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 1rem;
+    color: var(--text-main);
+    transition: border-color 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent-orange);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.forgot-password {
+    color: var(--primary-blue);
+    text-decoration: none;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+}
+
+.full-width {
+    width: 100%;
+    padding: 0.8rem;
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+/* =========================================
+   9. DASHBOARD SPECIFICS (CARDS & TABLES)
+   ========================================= */
+
+.dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h2 {
+    color: var(--primary-dark);
+    font-size: 2rem;
+}
+
+.dashboard-header p {
+    color: var(--text-muted);
+}
+
+/* 3-Column Stats Grid */
+.stats-grid {
+    display: grid;
+    /* This makes the grid responsive. It creates columns that shrink to 250px, then wrap to the next line */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background-color: var(--white);
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--accent-orange);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-title {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+}
+
+.stat-trend {
+    font-size: 0.85rem;
+}
+
+.stat-trend.positive { color: #16a34a; /* Green for positive trends */ }
+.stat-trend.neutral { color: var(--text-muted); }
+
+/* Data Tables */
+.dashboard-section {
+    background-color: var(--white);
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.btn-small {
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+}
+
+.table-responsive {
+    overflow-x: auto; /* Allows table scrolling on small phones */
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.data-table th, .data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.data-table th {
+    background-color: var(--bg-light);
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.badge-active { background-color: #dcfce7; color: #166534; }
+.badge-pending { background-color: #fef08a; color: #854d0e; }
+
+.action-btn {
+    background: none;
+    border: none;
+    color: var(--primary-blue);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.action-btn:hover {
+    text-decoration: underline;
+    color: var(--accent-orange);
+}
+
+/* Mobile Sidebar Specifics */
+@media (max-width: 768px) {
+    .sidebar {
+        display: none; /* Hidden behind hamburger menu on mobile */
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .sidebar.active-sidebar {
+        display: flex;
+    }
+}
+
+/* =========================================
+   10. REGISTRATION FORM SPECIFICS
+   ========================================= */
+
+.registration-card {
+    max-width: 900px;
+}
+
+/* 2-Column Grid for Desktop */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.compliance-box {
+    background-color: #f8fafc;
+    padding: 1rem;
+    border-left: 3px solid var(--primary-blue);
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.compliance-box input[type="checkbox"] {
+    margin-right: 10px;
+    accent-color: var(--accent-orange);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text-muted);
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: #f1f5f9;
+    color: var(--primary-dark);
+}
+
+/* Success Message Alert */
+.alert {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    animation: fadeIn 0.3s ease;
+}
+
+/* Mobile Overrides for the Form */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr; /* Stacks the columns on top of each other on phones */
+        gap: 0;
+    }
+    
+    .form-actions {
+        flex-direction: column-reverse; /* Puts the Submit button on top of the Clear button */
+    }
+    
+    .btn-secondary, .form-actions .btn-orange {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================================
+   11. SECURITY / FINANCE EXTRAS
+   ========================================= */
+.security-card {
+    border-left: 4px solid #16a34a; /* Green for secure */
+    background-color: #f0fdf4; /* Very light green tint */
+}
+.secure-text {
+    color: #166534;
+}
+textarea.form-control {
+    resize: vertical;
+    font-family: inherit;
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Messages & Prayers</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><span class="icon">✞</span> Elevation Church ADMIN</div>
+        <button class="mobile-menu-btn" id="sidebarToggle">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html" class="active"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Prayer Requests & Messages</h2>
+                <p>Confidential prayer requests submitted by the congregation.</p>
+            </div>
+
+            <div class="dashboard-section registration-card" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h3>Log a Prayer Card</h3>
+                </div>
+                
+                <div id="prayerSuccessMessage" class="alert alert-success" style="display: none;">
+                    ✓ Prayer request logged successfully!
+                </div>
+
+                <form id="prayerForm">
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="requesterName">Name (Leave blank for Anonymous)</label>
+                                <input type="text" id="requesterName" class="form-control" placeholder="e.g., Peter Kamau">
+                            </div>
+                        </div>
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="contactInfo">Contact Info (Optional)</label>
+                                <input type="text" id="contactInfo" class="form-control" placeholder="Phone or Email">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="message">Prayer Request / Message *</label>
+                        <textarea id="message" class="form-control" rows="3" placeholder="Type the prayer request here..." required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-orange">Log Request</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Recent Submissions</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Submitted By</th>
+                                <th>Message / Request</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prayerListBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic (Sidebar) ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+        }
+
+        // --- Database Logic ---
+
+        // 1. Fetch and Display Prayer Requests
+        function loadPrayers() {
+            fetch('/api/prayers/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(prayers => {
+                    const tbody = document.getElementById('prayerListBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = ''; 
+
+                    prayers.forEach(prayer => {
+                        const actualId = prayer.requestId; 
+                        if (!actualId) return; 
+
+                        // Format the Java LocalDateTime into a readable date
+                        const dateObj = new Date(prayer.dateSubmitted);
+                        const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                        // Determine badge color based on status
+                        let badgeClass = prayer.status === 'New' ? 'badge-pending' : 'badge-active';
+                        
+                        // Set up the name (default to Anonymous if blank)
+                        const displayName = prayer.requesterName ? prayer.requesterName : 'Anonymous';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${formattedDate}</td>
+                            <td>
+                                <strong>${displayName}</strong>
+                                <div style="font-size: 0.8em; color: gray;">${prayer.contactInfo || ''}</div>
+                            </td>
+                            <td style="max-width: 300px; white-space: normal;">${prayer.message}</td>
+                            <td><span class="badge ${badgeClass}">${prayer.status}</span></td>
+                            <td>
+                                ${prayer.status === 'New' ? 
+                                `<button class="action-btn" onclick="markAsPrayed(${actualId})">Mark Prayed</button>` : 
+                                `<button class="action-btn" style="color: var(--text-muted);" onclick="archivePrayer(${actualId})">Archive</button>`}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => console.error('Error loading prayers:', error));
+        }
+
+        // Load table when page opens
+        document.addEventListener('DOMContentLoaded', loadPrayers);
+
+        // 2. Submit a new Prayer Request
+        const prayerForm = document.getElementById('prayerForm');
+        const prayerSuccessMessage = document.getElementById('prayerSuccessMessage');
+
+        if (prayerForm) {
+            prayerForm.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+
+                const prayerData = {
+                    requesterName: document.getElementById('requesterName').value,
+                    contactInfo: document.getElementById('contactInfo').value,
+                    message: document.getElementById('message').value
+                };
+
+                fetch('/api/prayers/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(prayerData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    prayerSuccessMessage.style.display = 'block';
+                    setTimeout(() => { prayerSuccessMessage.style.display = 'none'; }, 4000);
+                    prayerForm.reset(); 
+                    loadPrayers(); // Instantly update the table
+                })
+                .catch(error => console.error('Error saving prayer:', error));
+            });
+        }
+
+        // 3. Update Status to "Prayed For"
+        function markAsPrayed(id) {
+            fetch(`/api/prayers/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: "Prayed For" })
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadPrayers(); // Refresh table to show green badge
+            })
+            .catch(error => console.error('Error updating status:', error));
+        }
+
+        // 4. Archive / Delete
+        function archivePrayer(id) {
+            if (confirm("Are you sure you want to archive and remove this prayer request?")) {
+                fetch(`/api/prayers/${id}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    loadPrayers(); // Refresh table
+                })
+                .catch(error => console.error('Error deleting prayer:', error));
+            }
+        }
+    </script>
+</body>
+</html>

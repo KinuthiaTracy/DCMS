@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Staff Donations</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><span class="icon">✞</span> CHURCH STAFF</div>
+        <button class="mobile-menu-btn" id="sidebarToggle">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="staff-dashboard.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="staff-events.html"><i class="fas fa-calendar-alt"></i> Events</a></li>
+                <li><a href="staff-donations.html" class="active"><i class="fas fa-donate"></i> Donations</a></li>
+                <li><a href="staff-groups.html"><i class="fas fa-users"></i> Groups</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Fundraising & Donations</h2>
+                <p>Track ministry goals, building funds, and general outreach progress.</p>
+            </div>
+
+            <div style="background-color: #fdf2f8; border-left: 4px solid #db2777; padding: 1rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; color: #831843;">
+                🔒 <strong>Data Privacy Enforced:</strong> Per church policy and data protection regulations, individual contributor names and exact payment methods are masked for general staff. Only Head Administrators have full audit access.
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">General Offerings</div>
+                    <div class="stat-value" id="offeringTotal">KShs. 0</div>
+                    <div class="stat-trend neutral">Total Received</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Building Fund</div>
+                    <div class="stat-value" id="buildingTotal">KShs. 0</div>
+                    <div class="stat-trend positive">Goal: KShs. 1,000,000</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Missions & Outreach</div>
+                    <div class="stat-value" id="missionsTotal">KShs. 0</div>
+                    <div class="stat-trend positive">Active Campaigns</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Recent Contributions (Anonymized)</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Contributor</th>
+                                <th>Fund Type</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donationListBody">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: gray;">Loading fundraising data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        document.getElementById('sidebarToggle').addEventListener('click', () => { 
+            document.getElementById('sidebar').classList.toggle('active-sidebar'); 
+        });
+
+        // --- DATABASE LOGIC (WITH PRIVACY FILTERS) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/finances/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(records => {
+                    const tbody = document.getElementById('donationListBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = ''; 
+
+                    let offeringTotal = 0;
+                    let buildingTotal = 0;
+                    let missionsTotal = 0;
+
+                    // Loop through records backwards to show newest first
+                    records.slice().reverse().forEach(record => {
+                        
+                        // 1. Calculate Aggregate Totals
+                        if (record.fundType === "Offering") offeringTotal += record.amount;
+                        if (record.fundType === "Building Fund") buildingTotal += record.amount;
+                        if (record.fundType === "Missions") missionsTotal += record.amount;
+
+                        // 2. Format the data
+                        const dateObj = new Date(record.transactionDate);
+                        const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        const formattedAmount = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(record.amount);
+
+                        // 3. Render the row (Notice how we hardcode "Protected Data" to hide the real name!)
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${formattedDate}</td>
+                            <td style="color: #9ca3af; font-style: italic;">Protected Data</td>
+                            <td><span class="badge badge-active" style="background-color: #f3f4f6; color: #374151;">${record.fundType}</span></td>
+                            <td style="font-weight: bold; color: #047857;">${formattedAmount}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    // 4. Update the Dashboard Widgets dynamically
+                    document.getElementById('offeringTotal').textContent = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(offeringTotal);
+                    document.getElementById('buildingTotal').textContent = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(buildingTotal);
+                    document.getElementById('missionsTotal').textContent = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(missionsTotal);
+                })
+                .catch(error => {
+                    console.error('Error loading finances:', error);
+                    document.getElementById('donationListBody').innerHTML = '<tr><td colspan="4" style="text-align: center; color: #dc2626;">Failed to load data.</td></tr>';
+                });
+        });
+    </script>
+</body>
+</html>

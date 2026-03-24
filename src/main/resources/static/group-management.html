@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Group Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> Elevation Church ADMIN
+        </div>
+        
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"  class="active"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Ministry & Group Management</h2>
+                <p>Organize church departments, assign leaders, and monitor group activities.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Active Ministries</div>
+                    <div class="stat-value" id="totalMinistries">0</div>
+                    <div class="stat-trend positive">Live Database Count</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Total Ministry Leaders</div>
+                    <div class="stat-value" id="totalLeaders">0</div>
+                    <div class="stat-trend neutral">Assigned Leaders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">System Status</div>
+                    <div class="stat-value">Online</div>
+                    <div class="stat-trend positive">Ready to assign members</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section registration-card" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h3>Create New Ministry Group</h3>
+                </div>
+                
+                <div id="groupSuccessMessage" class="alert alert-success" style="display: none;">
+                    ✓ Ministry Group successfully created!
+                </div>
+
+                <form id="groupForm">
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="groupName">Ministry / Group Name *</label>
+                                <input type="text" id="groupName" class="form-control" placeholder="e.g., Young Adults Ministry" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="meetingDay">Standard Meeting Day</label>
+                                <select id="meetingDay" class="form-control">
+                                    <option value="Sunday">Sunday</option>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Varies">Varies</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="groupLeader">Assign Leader</label>
+                                <input type="text" id="groupLeader" class="form-control" placeholder="Leave blank if unassigned...">
+                            </div>
+                            <div class="form-group">
+                                <label for="groupStatus">Initial Status</label>
+                                <select id="groupStatus" class="form-control">
+                                    <option value="Active">Active</option>
+                                    <option value="Forming">Forming / Pending</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="groupDesc">Group Purpose / Description</label>
+                        <textarea id="groupDesc" class="form-control" rows="2" placeholder="Briefly describe the focus of this ministry..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-orange">Create Group</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Current Ministries</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ministry Name</th>
+                                <th>Appointed Leader</th>
+                                <th>Members</th>
+                                <th>Schedule</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="groupListBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+        }
+
+        // --- Database Logic ---
+
+        // 1. Fetch and Display Groups
+        function loadGroups() {
+            fetch('/api/groups/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(groups => {
+                    const tbody = document.getElementById('groupListBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = ''; 
+
+                    let activeMinistries = 0;
+                    let uniqueLeaders = new Set(); // Using a Set so we don't count the same person twice
+
+                    groups.forEach(group => {
+                        const actualId = group.groupId; 
+                        if (!actualId) return; 
+
+                        activeMinistries++;
+                        
+                        // Check if they have a leader assigned
+                        let leaderDisplay = group.leaderName;
+                        let statusBadge = '';
+                        
+                        if (!leaderDisplay || leaderDisplay.trim() === '') {
+                            leaderDisplay = '<span style="color: gray; font-style: italic;">Unassigned</span>';
+                            statusBadge = '<span class="badge badge-pending">Needs Leader</span>';
+                        } else {
+                            uniqueLeaders.add(group.leaderName);
+                            statusBadge = '<span class="badge badge-active">Active</span>';
+                        }
+
+                        // Create Row
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${group.groupName}</strong></td>
+                            <td>${leaderDisplay}</td>
+                            <td>--</td> <td>${group.meetingSchedule}</td>
+                            <td>${statusBadge}</td>
+                            <td>
+                                <button class="action-btn" style="color: #dc2626;" onclick="deleteGroup(${actualId})">Disband</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    // Update Top Stats dynamically!
+                    document.getElementById('totalMinistries').textContent = activeMinistries;
+                    document.getElementById('totalLeaders').textContent = uniqueLeaders.size;
+                })
+                .catch(error => console.error('Error loading groups:', error));
+        }
+
+        // Load table when page opens
+        document.addEventListener('DOMContentLoaded', loadGroups);
+
+        // 2. Submit a new Group
+        const groupForm = document.getElementById('groupForm');
+        const groupSuccessMessage = document.getElementById('groupSuccessMessage');
+
+        if (groupForm) {
+            groupForm.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+
+                // We grab the user's dropdowns and map them to our Java model
+                const groupData = {
+                    groupName: document.getElementById('groupName').value,
+                    leaderName: document.getElementById('groupLeader').value,
+                    meetingSchedule: document.getElementById('meetingDay').value,
+                    description: document.getElementById('groupDesc').value
+                };
+
+                fetch('/api/groups/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(groupData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    groupSuccessMessage.style.display = 'block';
+                    setTimeout(() => { groupSuccessMessage.style.display = 'none'; }, 4000);
+                    groupForm.reset(); 
+                    loadGroups(); // Instantly update the table and stats
+                })
+                .catch(error => console.error('Error saving group:', error));
+            });
+        }
+
+        // 3. Delete / Disband a Group
+        function deleteGroup(id) {
+            if (confirm("Are you sure you want to disband this ministry group?")) {
+                fetch(`/api/groups/${id}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    loadGroups(); // Refresh table
+                })
+                .catch(error => console.error('Error deleting group:', error));
+            }
+        }
+    </script>
+</body>
+</html>

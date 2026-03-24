@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Staff Groups</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><span class="icon">✞</span> CHURCH STAFF</div>
+        <button class="mobile-menu-btn" id="sidebarToggle">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="staff-dashboard.html" ><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="staff-events.html"><i class="fas fa-calendar-alt"></i> Events</a></li>
+                <li><a href="staff-donations.html"><i class="fas fa-donate"></i> Donations</a></li>
+                <li><a href="staff-groups.html" class="active"><i class="fas fa-users"></i> Groups</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Ministry Groups Directory</h2>
+                <p>View active church departments, meeting schedules, and appointed leaders.</p>
+            </div>
+
+            <div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 1rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; color: #1e293b;">
+                🔒 <strong>Read-Only Access:</strong> The creation, modification, or disbandment of official ministry groups is restricted to Head Administrators.
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Active Ministries</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ministry Name</th>
+                                <th>Appointed Leader</th>
+                                <th>Schedule</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="groupListBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: gray;">Loading directory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        document.getElementById('sidebarToggle').addEventListener('click', () => { 
+            document.getElementById('sidebar').classList.toggle('active-sidebar'); 
+        });
+
+        // --- DATABASE LOGIC ---
+        // Fetch and Display Groups (Notice there is no Delete function here!)
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/groups/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(groups => {
+                    const tbody = document.getElementById('groupListBody');
+                    if (!tbody) return;
+                    
+                    if (groups.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: gray;">No active ministries found.</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = ''; 
+
+                    groups.forEach(group => {
+                        let leaderDisplay = group.leaderName;
+                        let statusBadge = '<span class="badge badge-active">Active</span>';
+                        
+                        if (!leaderDisplay || leaderDisplay.trim() === '') {
+                            leaderDisplay = '<span style="color: gray; font-style: italic;">Unassigned</span>';
+                            statusBadge = '<span class="badge badge-pending" style="background-color: #fef08a; color: #854d0e;">Needs Leader</span>';
+                        }
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${group.groupName}</strong></td>
+                            <td>${leaderDisplay}</td>
+                            <td><span style="background-color: #e0e7ff; color: #3730a3; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85em; font-weight: bold;">${group.meetingSchedule}</span></td>
+                            <td style="font-size: 0.9em; color: gray;">${group.description || 'N/A'}</td>
+                            <td>${statusBadge}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading groups:', error);
+                    document.getElementById('groupListBody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc2626;">Failed to connect to directory.</td></tr>';
+                });
+        });
+    </script>
+</body>
+</html>

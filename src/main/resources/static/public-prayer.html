@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elevation Church - Submit a Prayer Request</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* A little custom CSS to center the form for public users */
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+        }
+        .public-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .public-header h1 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .public-header p {
+            color: #4b5563;
+        }
+        .public-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="public-header">
+        <h1><span class="icon">✞</span> Elevation Church</h1>
+        <p>How can we pray for you today?</p>
+    </div>
+
+    <div class="public-card">
+        <div id="publicSuccessMessage" class="alert alert-success" style="display: none; margin-bottom: 1rem;">
+            ✓ Your prayer request has been sent to our pastoral team.
+        </div>
+
+        <form id="publicPrayerForm">
+            <div class="form-group">
+                <label for="publicName">Your Name (Optional)</label>
+                <input type="text" id="publicName" class="form-control" placeholder="Leave blank to remain anonymous">
+            </div>
+            
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="publicContact">Phone or Email (Optional)</label>
+                <input type="text" id="publicContact" class="form-control" placeholder="So we can follow up with you">
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="publicMessage">Your Prayer Request *</label>
+                <textarea id="publicMessage" class="form-control" rows="5" placeholder="Share what is on your heart..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-orange" style="width: 100%; margin-top: 1.5rem; padding: 1rem; font-size: 1.1em;">
+                Submit Prayer Request
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // --- The exact same logic as your Admin Dashboard, just pointing to the public form! ---
+        const publicForm = document.getElementById('publicPrayerForm');
+        const successMessage = document.getElementById('publicSuccessMessage');
+
+        if (publicForm) {
+            publicForm.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+
+                // 1. Gather the data from the congregation member
+                const prayerData = {
+                    requesterName: document.getElementById('publicName').value,
+                    contactInfo: document.getElementById('publicContact').value,
+                    message: document.getElementById('publicMessage').value
+                };
+
+                // 2. Send it to the exact same Java bucket!
+                fetch('/api/prayers/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(prayerData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // 3. Show a nice success message and clear the form
+                    successMessage.style.display = 'block';
+                    publicForm.reset(); 
+                    
+                    // Hide the success message after 5 seconds
+                    setTimeout(() => { successMessage.style.display = 'none'; }, 5000);
+                })
+                .catch(error => console.error('Error sending prayer:', error));
+            });
+        }
+    </script>
+</body>
+</html>

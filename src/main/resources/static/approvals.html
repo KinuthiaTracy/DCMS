@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - User Approvals</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> Elevation Church ADMIN
+        </div>
+        
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html" class="active"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Access Approvals</h2>
+                <p>Review and authorize role-based access for new system users and staff.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Pending Approvals</div>
+                    <div class="stat-value" id="pendingCount">0</div>
+                    <div class="stat-trend neutral">Awaiting Review</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Recently Approved</div>
+                    <div class="stat-value" id="approvedCount">--</div>
+                    <div class="stat-trend positive">Database Linked</div>
+                </div>
+                <div class="stat-card security-card">
+                    <div class="stat-title">System Security</div>
+                    <div class="stat-value secure-text">Strict RBAC Active</div>
+                    <div class="stat-trend positive">🛡️ Zero-Trust Architecture Enforced</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Pending Access Requests</h3>
+                </div>
+                
+                <div id="actionMessage" class="alert alert-success" style="display: none; margin-bottom: 1rem;">
+                    ✓ Action completed successfully.
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Requested Role</th>
+                                <th>Full Name</th>
+                                <th>Email Address</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvalsListBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: gray;">Loading database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+        }
+
+        // --- REAL DATABASE LOGIC ---
+
+        // 1. Fetch live PENDING users from Java Backend
+        function loadPendingUsers() {
+            fetch('/api/users/pending?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(users => {
+                    const tbody = document.getElementById('approvalsListBody');
+                    if (!tbody) return;
+                    
+                    // Update the Dashboard Widget
+                    document.getElementById('pendingCount').textContent = users.length;
+                    
+                    if (users.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: gray; padding: 2rem;">No pending approvals at this time. Queue is clear!</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = ''; 
+
+                    // Build table rows dynamically based on real data
+                    users.forEach(user => {
+                        let roleColor = "#f3f4f6"; let roleText = "#374151"; // Default Gray
+                        if (user.role === "admin") { roleColor = "#fee2e2"; roleText = "#991b1b"; } // Red for Admin
+                        if (user.role === "treasurer") { roleColor = "#fef08a"; roleText = "#854d0e"; } // Yellow for Treasurer
+                        if (user.role === "staff") { roleColor = "#e0e7ff"; roleText = "#3730a3"; } // Blue for Staff
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><span class="badge" style="background-color: ${roleColor}; color: ${roleText};">${user.role.toUpperCase()}</span></td>
+                            <td><strong>${user.fullName}</strong></td>
+                            <td style="color: gray;">${user.email}</td>
+                            <td><span class="badge badge-pending">Pending Review</span></td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="action-btn" style="color: #059669; font-weight: bold;" onclick="processUser(${user.userId}, 'APPROVED')">Approve</button>
+                                    <button class="action-btn" style="color: #dc2626;" onclick="processUser(${user.userId}, 'REJECTED')">Reject</button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading queue:', error);
+                    document.getElementById('approvalsListBody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc2626;">Failed to connect to Java server.</td></tr>';
+                });
+        }
+
+        // Load data immediately on page open
+        document.addEventListener('DOMContentLoaded', loadPendingUsers);
+
+        // 2. Process Approval/Rejection in MySQL
+        function processUser(userId, newStatus) {
+            const actionMessage = document.getElementById('actionMessage');
+            
+            // Confirm with Admin
+            if (!confirm(`Are you sure you want to mark this request as ${newStatus}?`)) {
+                return;
+            }
+
+            // Send command to Java Controller
+            fetch('/api/users/process/' + userId, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => {
+                if(!response.ok) throw new Error("Processing failed");
+                return response.json();
+            })
+            .then(data => {
+                // Display specific success messages based on action
+                if (newStatus === 'APPROVED') {
+                    actionMessage.textContent = "✓ User access approved and credentials dispatched.";
+                    actionMessage.style.backgroundColor = "#d1fae5"; actionMessage.style.color = "#065f46";
+                } else {
+                    actionMessage.textContent = "⚠ User access rejected. Account locked.";
+                    actionMessage.style.backgroundColor = "#fee2e2"; actionMessage.style.color = "#991b1b";
+                }
+
+                // Show message momentarily
+                actionMessage.style.display = 'block';
+                setTimeout(() => { actionMessage.style.display = 'none'; }, 4000);
+
+                // Reload the table instantly!
+                loadPendingUsers(); 
+            })
+            .catch(error => {
+                console.error('Error updating user:', error);
+                alert("Failed to update user status in the database.");
+            });
+        }
+    </script>
+</body>
+</html>

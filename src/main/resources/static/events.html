@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCMS - Events Calendar</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Ensures the sidebar icons are perfectly spaced and aligned */
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        .sidebar ul li a.active i {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon">✞</span> Elevation Church ADMIN
+        </div>
+        <button class="mobile-menu-btn" id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+        <div class="nav-right desktop-only-login">
+            <a href="index.html" class="btn-orange">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard Home</a></li>
+                <li><a href="members-registration.html"><i class="fas fa-user-plus"></i> Members Directory</a></li>
+                <li><a href="events.html" class="active"><i class="fas fa-calendar-alt"></i> Ministry Events</a></li>
+                <li><a href="financial-records.html"><i class="fas fa-hand-holding-usd"></i> Financial Records</a></li>
+                <li><a href="admin-messages.html"><i class="fas fa-praying-hands"></i> Prayer Requests</a></li>
+                <li><a href="approvals.html"><i class="fas fa-shield-alt"></i> User Approvals</a></li>
+                <li><a href="group-management.html"><i class="fas fa-users"></i> Group Management</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> System Info</a></li>
+                <li class="mobile-only-login"><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h2>Church Events & Scheduling</h2>
+                <p>Plan and manage upcoming church services, meetings, and special events.</p>
+            </div>
+
+            <div class="dashboard-section registration-card" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h3>Schedule New Event</h3>
+                </div>
+                
+                <div id="eventSuccessMessage" class="alert alert-success" style="display: none;">
+                    ✓ Event successfully scheduled!
+                </div>
+
+                <form id="eventForm">
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="eventName">Event Title *</label>
+                                <input type="text" id="eventName" class="form-control" placeholder="e.g., Youth Retreat 2026" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventDate">Event Date *</label>
+                                <input type="date" id="eventDate" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="eventTime">Event Time *</label>
+                                <input type="time" id="eventTime" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="location">Location *</label>
+                                <input type="text" id="location" class="form-control" placeholder="e.g., Main Sanctuary" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="description">Description</label>
+                        <textarea id="description" class="form-control" rows="3" placeholder="Brief details about the event..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-orange">Create Event</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>Upcoming Calendar</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event Title</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventListBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- UI Logic (Sidebar) ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => { sidebar.classList.toggle('active-sidebar'); });
+        }
+
+        // --- Database Logic ---
+        let editingEventId = null;
+
+        function loadEvents() {
+            fetch('/api/events/all?time=' + new Date().getTime())
+                .then(response => response.json())
+                .then(events => {
+                    const tbody = document.getElementById('eventListBody');
+                    if (!tbody) return;
+                    tbody.innerHTML = ''; 
+
+                    events.forEach(event => {
+                        const actualId = event.eventId; 
+                        if (!actualId) return; 
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${event.eventName}</td>
+                            <td>${event.eventDate}</td>
+                            <td>${event.eventTime}</td>
+                            <td>${event.location}</td>
+                            <td>
+                                <button class="action-btn" onclick="editEvent(${actualId}, '${event.eventName}', '${event.eventDate}', '${event.eventTime}', '${event.location}', '${event.description || ''}')">Edit</button>
+                                <button class="action-btn" style="color: #dc2626; margin-left: 10px;" onclick="deleteEvent(${actualId})">Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => console.error('Error loading events:', error));
+        }
+
+        document.addEventListener('DOMContentLoaded', loadEvents);
+
+        const eventForm = document.getElementById('eventForm');
+        const eventSuccessMessage = document.getElementById('eventSuccessMessage');
+
+        if (eventForm) {
+            eventForm.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+
+                const eventData = {
+                    eventName: document.getElementById('eventName').value,
+                    eventDate: document.getElementById('eventDate').value,
+                    eventTime: document.getElementById('eventTime').value,
+                    location: document.getElementById('location').value,
+                    description: document.getElementById('description').value
+                };
+
+                const url = editingEventId ? `/api/events/${editingEventId}` : '/api/events/create';
+                const fetchMethod = editingEventId ? 'PUT' : 'POST';
+
+                fetch(url, {
+                    method: fetchMethod,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Show success message
+                    eventSuccessMessage.textContent = "✓ " + data.message;
+                    eventSuccessMessage.style.display = 'block';
+                    setTimeout(() => { eventSuccessMessage.style.display = 'none'; }, 4000);
+
+                    eventForm.reset(); 
+                    document.querySelector('#eventForm button[type="submit"]').textContent = "Create Event";
+                    editingEventId = null; 
+                    
+                    loadEvents(); 
+                })
+                .catch(error => console.error('Error saving event:', error));
+            });
+        }
+
+        function deleteEvent(id) {
+            if (confirm("Are you sure you want to cancel and delete this event?")) {
+                fetch(`/api/events/${id}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    loadEvents(); 
+                })
+                .catch(error => console.error('Error deleting event:', error));
+            }
+        }
+
+        function editEvent(id, eventName, eventDate, eventTime, location, description) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            document.getElementById('eventName').value = eventName;
+            document.getElementById('eventDate').value = eventDate;
+            document.getElementById('eventTime').value = eventTime;
+            document.getElementById('location').value = location;
+            document.getElementById('description').value = description !== 'undefined' ? description : '';
+            
+            document.querySelector('#eventForm button[type="submit"]').textContent = "Update Event";
+            editingEventId = id;
+        }
+    </script>
+</body>
+</html>
